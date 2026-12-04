@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Users, FileText, PlusCircle, LogOut, Briefcase } from "lucide-react";
-import { supabase } from "../lib/supabase";
+import { Building2, Users, FileText, PlusCircle, LogOut, Briefcase, ExternalLink, ShieldCheck } from "lucide-react";
+import { supabase, PARTNER_APP_CONFIG } from "../lib/supabase";
 
 export function filterReferralsForOrganisation<T extends { organisation_id: string }>(
   referrals: T[],
@@ -78,7 +78,7 @@ export function PartnerDashboardPage() {
       status: "submitted",
     });
     if (!error) {
-      setMsg(`Referral ${referralCode} submitted.`);
+      setMsg(`Referral ${referralCode} submitted to LifeSakhi Desk.`);
       setRefForm({ referral_type: "saha_candidate", candidate_name: "", candidate_phone: "", city: "Bengaluru", notes: "" });
       await loadPartnerData();
     }
@@ -113,58 +113,107 @@ export function PartnerDashboardPage() {
     navigate("/login");
   }
 
-  if (loading) return <div className="p-8 text-center text-sm text-slate-500">Loading Partner Portal...</div>;
+  if (loading) return <div className="min-h-screen flex items-center justify-center text-sm text-[#5B6864]">Loading LifeSakhi Partner Portal...</div>;
 
   return (
-    <div className="min-h-screen">
-      <header className="bg-sky-900 text-white px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <Building2 className="size-5 text-sky-300" />
-          <div>
-            <div className="text-[10px] uppercase tracking-wider text-sky-200">
-              LifeSakhi Partner Portal · {org?.verification_status || "pending"}
+    <div className="min-h-screen bg-[#FAF7F2] text-[#1F2B28] flex flex-col">
+      {/* Branded Institutional Header */}
+      <header className="bg-[#1F4E46] text-[#FAF7F2] px-4 sm:px-8 py-4 border-b border-white/10 sticky top-0 z-20">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="size-10 rounded-full bg-white/15 border border-white/25 grid place-items-center font-display font-bold text-lg">
+              L
             </div>
-            <h1 className="text-base font-bold">{org?.name || "Partner Organisation"}</h1>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-display text-lg font-semibold">LifeSakhi Partner Portal</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-emerald-100">
+                  {org?.verification_status || "pending"}
+                </span>
+              </div>
+              <p className="text-[11px] text-emerald-100/90">
+                {org?.name || "Partner Organisation"} · Code: {org?.org_code || "—"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <a href={PARTNER_APP_CONFIG.websiteUrl} className="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-100 hover:text-white">
+              Main Website <ExternalLink className="size-3.5" />
+            </a>
+            <button onClick={handleSignOut} className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-full">
+              <LogOut className="size-3.5" /> Sign Out
+            </button>
           </div>
         </div>
-        <button onClick={handleSignOut} className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 px-3 py-1.5 rounded-lg">
-          <LogOut className="size-3.5" /> Sign Out
-        </button>
       </header>
 
-      <main className="max-w-6xl mx-auto p-6 space-y-6">
-        {msg && <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">{msg}</div>}
+      <main className="max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
+        {msg && <div className="rounded-xl bg-[#E8F1EE] border border-[#1F4E46]/20 px-4 py-3 text-xs font-medium text-[#1F4E46]">{msg}</div>}
 
+        {/* Institutional Overview Strip */}
+        <div className="grid sm:grid-cols-3 gap-4">
+          <div className="card-soft p-5">
+            <div className="text-xs text-[#5B6864] flex items-center gap-1.5"><Users className="size-4 text-[#1F4E46]" /> Referrals Submitted</div>
+            <div className="font-display text-3xl font-semibold mt-1">{referrals.length}</div>
+          </div>
+          <div className="card-soft p-5">
+            <div className="text-xs text-[#5B6864] flex items-center gap-1.5"><Briefcase className="size-4 text-[#C46A4E]" /> Bulk &amp; SHG Requests</div>
+            <div className="font-display text-3xl font-semibold mt-1">{bulkRequests.length}</div>
+          </div>
+          <div className="card-soft p-5">
+            <div className="text-xs text-[#5B6864] flex items-center gap-1.5"><ShieldCheck className="size-4 text-[#5B3758]" /> Organisation Isolation</div>
+            <div className="text-sm font-bold text-[#1F4E46] mt-2">RLS Active · {org?.city || "South India"}</div>
+          </div>
+        </div>
+
+        {/* Navigation Pills */}
         <div className="flex flex-wrap gap-2">
-          {(["referrals", "bulk", "documents"] as const).map((t) => (
-            <button key={t} onClick={() => setTab(t)} className={`px-4 py-2 rounded-xl text-xs font-semibold capitalize ${tab === t ? "bg-sky-900 text-white" : "bg-white border border-stone-200 text-slate-700"}`}>
-              {t === "bulk" ? "Bulk & SHG Requests" : t === "documents" ? "MoUs & Documents" : "Referrals"}
-            </button>
-          ))}
+          {[
+            { id: "referrals", label: "Candidate & Care Referrals", icon: Users },
+            { id: "bulk", label: "Bulk & SHG Requests", icon: Briefcase },
+            { id: "documents", label: "MoUs & Agreements", icon: FileText },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = tab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setTab(item.id as any)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs font-semibold transition-colors ${
+                  active ? "bg-[#1F4E46] text-white" : "bg-white border border-[#E8E2D9] text-[#3F4D49] hover:bg-[#FAF7F2]"
+                }`}
+              >
+                <Icon className="size-3.5" /> {item.label}
+              </button>
+            );
+          })}
         </div>
 
         {tab === "referrals" && (
           <div className="grid lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
-              <h2 className="text-sm font-bold flex items-center gap-1.5"><PlusCircle className="size-4 text-sky-700" /> Submit Referral</h2>
+            <div className="card-soft p-6 space-y-4">
+              <h2 className="font-display text-lg font-semibold flex items-center gap-2"><PlusCircle className="size-5 text-[#C46A4E]" /> Submit Referral</h2>
               <form onSubmit={handleReferralSubmit} className="space-y-3 text-xs">
-                <select value={refForm.referral_type} onChange={(e) => setRefForm({ ...refForm, referral_type: e.target.value })} className="w-full h-10 rounded-xl border border-stone-300 px-3">
+                <select value={refForm.referral_type} onChange={(e) => setRefForm({ ...refForm, referral_type: e.target.value })} className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3">
                   <option value="saha_candidate">Saha Caregiver Candidate</option>
                   <option value="customer_care">Patient / Family Care Referral</option>
                 </select>
-                <input required value={refForm.candidate_name} onChange={(e) => setRefForm({ ...refForm, candidate_name: e.target.value })} placeholder="Candidate / Beneficiary Name *" className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <input required value={refForm.candidate_phone} onChange={(e) => setRefForm({ ...refForm, candidate_phone: e.target.value })} placeholder="Phone *" className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <input required value={refForm.city} onChange={(e) => setRefForm({ ...refForm, city: e.target.value })} placeholder="City *" className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <input value={refForm.notes} onChange={(e) => setRefForm({ ...refForm, notes: e.target.value })} placeholder="Notes (Optional)" className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <button type="submit" className="w-full h-10 rounded-xl bg-sky-700 text-white font-semibold">Submit Referral</button>
+                <input required value={refForm.candidate_name} onChange={(e) => setRefForm({ ...refForm, candidate_name: e.target.value })} placeholder="Candidate / Beneficiary Name *" className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <input required value={refForm.candidate_phone} onChange={(e) => setRefForm({ ...refForm, candidate_phone: e.target.value })} placeholder="Phone *" className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <input required value={refForm.city} onChange={(e) => setRefForm({ ...refForm, city: e.target.value })} placeholder="City *" className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <input value={refForm.notes} onChange={(e) => setRefForm({ ...refForm, notes: e.target.value })} placeholder="Notes (Optional)" className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <button type="submit" className="w-full h-11 rounded-full bg-[#C46A4E] hover:bg-[#a9553b] text-white font-semibold">Submit Referral</button>
               </form>
             </div>
-            <section className="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
-              <h2 className="text-sm font-bold flex items-center gap-1.5"><Users className="size-4 text-sky-700" /> Organisation Referrals ({referrals.length})</h2>
-              {referrals.length === 0 ? <p className="text-xs text-slate-500">No referrals yet.</p> : (
+            <section className="lg:col-span-2 card-soft p-6 space-y-4">
+              <h2 className="font-display text-xl font-semibold">Organisation Referrals ({referrals.length})</h2>
+              {referrals.length === 0 ? (
+                <p className="text-xs text-[#5B6864]">No referrals submitted yet. Use the form to refer Saha candidates or families.</p>
+              ) : (
                 <table className="w-full text-xs text-left">
-                  <thead className="border-b text-slate-500"><tr><th className="py-2">Code</th><th>Name</th><th>Type</th><th>Status</th></tr></thead>
-                  <tbody>{referrals.map((r) => <tr key={r.id} className="border-b border-stone-100"><td className="py-2 font-mono">{r.referral_code}</td><td>{r.candidate_name}</td><td>{r.referral_type}</td><td>{r.status}</td></tr>)}</tbody>
+                  <thead className="border-b border-[#E8E2D9] text-[#5B6864]"><tr><th className="py-2.5">Code</th><th>Name</th><th>Type</th><th>Status</th></tr></thead>
+                  <tbody>{referrals.map((r) => <tr key={r.id} className="border-b border-[#F2ECE4]"><td className="py-3 font-mono text-[#1F4E46]">{r.referral_code}</td><td className="font-medium">{r.candidate_name}</td><td>{r.referral_type}</td><td><span className="px-2 py-0.5 rounded-full bg-[#E8F1EE] text-[#1F4E46] capitalize font-semibold">{r.status}</span></td></tr>)}</tbody>
                 </table>
               )}
             </section>
@@ -173,32 +222,32 @@ export function PartnerDashboardPage() {
 
         {tab === "bulk" && (
           <div className="grid lg:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl border border-stone-200 p-5 space-y-4">
-              <h2 className="text-sm font-bold flex items-center gap-1.5"><Briefcase className="size-4 text-sky-700" /> Institutional / SHG Request</h2>
+            <div className="card-soft p-6 space-y-4">
+              <h2 className="font-display text-lg font-semibold flex items-center gap-2"><Building2 className="size-5 text-[#1F4E46]" /> Institutional / SHG Request</h2>
               <form onSubmit={handleBulkSubmit} className="space-y-3 text-xs">
-                <select value={bulkForm.request_type} onChange={(e) => setBulkForm({ ...bulkForm, request_type: e.target.value })} className="w-full h-10 rounded-xl border border-stone-300 px-3">
+                <select value={bulkForm.request_type} onChange={(e) => setBulkForm({ ...bulkForm, request_type: e.target.value })} className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3">
                   <option value="hospital_staffing">Hospital Ward Staffing</option>
                   <option value="bulk_care">Bulk Care Deployment</option>
                   <option value="shg_programme">SHG Training &amp; Livelihood</option>
                   <option value="corporate_care">Corporate Employee Care</option>
                   <option value="tech_pilot">Assisted Living Tech Pilot</option>
                 </select>
-                <input required value={bulkForm.service_category} onChange={(e) => setBulkForm({ ...bulkForm, service_category: e.target.value })} placeholder="Service / Programme Scope *" className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <div className="grid grid-cols-2 gap-2">
-                  <input required value={bulkForm.city} onChange={(e) => setBulkForm({ ...bulkForm, city: e.target.value })} placeholder="City *" className="h-10 rounded-xl border border-stone-300 px-3" />
-                  <input type="number" min={1} value={bulkForm.headcount} onChange={(e) => setBulkForm({ ...bulkForm, headcount: Number(e.target.value) })} placeholder="Headcount" className="h-10 rounded-xl border border-stone-300 px-3" />
+                <input required value={bulkForm.service_category} onChange={(e) => setBulkForm({ ...bulkForm, service_category: e.target.value })} placeholder="Service / Programme Scope *" className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <div className="grid grid-cols-2 gap-2.5">
+                  <input required value={bulkForm.city} onChange={(e) => setBulkForm({ ...bulkForm, city: e.target.value })} placeholder="City *" className="h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                  <input type="number" min={1} value={bulkForm.headcount} onChange={(e) => setBulkForm({ ...bulkForm, headcount: Number(e.target.value) })} placeholder="Headcount" className="h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
                 </div>
-                <input type="date" value={bulkForm.start_date} onChange={(e) => setBulkForm({ ...bulkForm, start_date: e.target.value })} className="w-full h-10 rounded-xl border border-stone-300 px-3" />
-                <textarea rows={2} value={bulkForm.notes} onChange={(e) => setBulkForm({ ...bulkForm, notes: e.target.value })} placeholder="Shift details, ward/campus notes..." className="w-full rounded-xl border border-stone-300 p-2.5" />
-                <button type="submit" className="w-full h-10 rounded-xl bg-sky-700 text-white font-semibold">Submit Institutional Request</button>
+                <input type="date" value={bulkForm.start_date} onChange={(e) => setBulkForm({ ...bulkForm, start_date: e.target.value })} className="w-full h-11 rounded-xl border border-[#D8CFC4] px-3.5" />
+                <textarea rows={2} value={bulkForm.notes} onChange={(e) => setBulkForm({ ...bulkForm, notes: e.target.value })} placeholder="Shift details, ward/campus notes..." className="w-full rounded-xl border border-[#D8CFC4] p-3" />
+                <button type="submit" className="w-full h-11 rounded-full bg-[#1F4E46] hover:bg-[#173d36] text-white font-semibold">Submit Institutional Request</button>
               </form>
             </div>
-            <section className="lg:col-span-2 bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
-              <h2 className="text-sm font-bold">Submitted Institutional Requests ({bulkRequests.length})</h2>
-              {bulkRequests.length === 0 ? <p className="text-xs text-slate-500">No bulk requests submitted yet.</p> : (
+            <section className="lg:col-span-2 card-soft p-6 space-y-4">
+              <h2 className="font-display text-xl font-semibold">Institutional Requests ({bulkRequests.length})</h2>
+              {bulkRequests.length === 0 ? <p className="text-xs text-[#5B6864]">No institutional or SHG requests submitted yet.</p> : (
                 <table className="w-full text-xs text-left">
-                  <thead className="border-b text-slate-500"><tr><th className="py-2">Code</th><th>Type</th><th>City</th><th>Headcount</th><th>Status</th></tr></thead>
-                  <tbody>{bulkRequests.map((r) => <tr key={r.id} className="border-b border-stone-100"><td className="py-2 font-mono">{r.request_code}</td><td>{r.request_type}</td><td>{r.city}</td><td>{r.headcount}</td><td className="capitalize font-semibold">{r.status}</td></tr>)}</tbody>
+                  <thead className="border-b border-[#E8E2D9] text-[#5B6864]"><tr><th className="py-2.5">Code</th><th>Type</th><th>City</th><th>Headcount</th><th>Status</th></tr></thead>
+                  <tbody>{bulkRequests.map((r) => <tr key={r.id} className="border-b border-[#F2ECE4]"><td className="py-3 font-mono text-[#1F4E46]">{r.request_code}</td><td>{r.request_type}</td><td>{r.city}</td><td>{r.headcount}</td><td className="capitalize font-semibold">{r.status}</td></tr>)}</tbody>
                 </table>
               )}
             </section>
@@ -206,11 +255,11 @@ export function PartnerDashboardPage() {
         )}
 
         {tab === "documents" && (
-          <section className="bg-white rounded-2xl border border-stone-200 p-5 space-y-3">
-            <h2 className="text-sm font-bold flex items-center gap-1.5"><FileText className="size-4 text-sky-700" /> MoUs &amp; Partnership Agreements ({documents.length})</h2>
-            {documents.length === 0 ? <p className="text-xs text-slate-500">No agreements uploaded yet.</p> : (
-              <ul className="space-y-2 text-xs">
-                {documents.map((d) => <li key={d.id} className="p-3 rounded-xl bg-stone-50 flex justify-between"><span>{d.title}</span><span className="font-semibold text-emerald-700">{d.verification_status}</span></li>)}
+          <section className="card-soft p-6 space-y-4">
+            <h2 className="font-display text-xl font-semibold flex items-center gap-2"><FileText className="size-5 text-[#1F4E46]" /> MoUs &amp; Partnership Agreements ({documents.length})</h2>
+            {documents.length === 0 ? <p className="text-xs text-[#5B6864]">No agreements uploaded yet.</p> : (
+              <ul className="space-y-2.5 text-xs">
+                {documents.map((d) => <li key={d.id} className="p-3.5 rounded-xl bg-[#FAF7F2] border border-[#EDE0D4] flex justify-between"><span className="font-medium">{d.title}</span><span className="font-semibold text-[#1F4E46]">{d.verification_status}</span></li>)}
               </ul>
             )}
           </section>
