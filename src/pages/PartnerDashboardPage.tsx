@@ -126,7 +126,9 @@ export function PartnerDashboardPage() {
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-display text-lg font-semibold">LifeSakhi Partner Portal</span>
+                <a href={PARTNER_APP_CONFIG.websiteUrl} className="font-display text-lg font-semibold hover:underline">
+                  LifeSakhi <span className="text-emerald-200/70 font-normal">|</span> Partner
+                </a>
                 <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/15 text-emerald-100">
                   {org?.verification_status || "pending"}
                 </span>
@@ -139,7 +141,7 @@ export function PartnerDashboardPage() {
 
           <div className="flex items-center gap-3">
             <a href={PARTNER_APP_CONFIG.websiteUrl} className="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-100 hover:text-white">
-              Main Website <ExternalLink className="size-3.5" />
+              Visit LifeSakhi <ExternalLink className="size-3.5" />
             </a>
             <button onClick={handleSignOut} className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-full">
               <LogOut className="size-3.5" /> Sign Out
