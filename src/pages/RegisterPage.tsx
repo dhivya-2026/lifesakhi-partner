@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
+import { PasswordInput } from "../components/PasswordInput";
 
 export function RegisterPage() {
   const [form, setForm] = useState({
@@ -60,7 +61,7 @@ export function RegisterPage() {
             <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Phone / WhatsApp *" className="w-full h-11 rounded-xl border border-stone-300 px-3 text-sm" />
             <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} placeholder="City *" className="w-full h-11 rounded-xl border border-stone-300 px-3 text-sm" />
             <input type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Official Email *" className="w-full h-11 rounded-xl border border-stone-300 px-3 text-sm" />
-            <input type="password" required minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Password (min 8 chars) *" className="w-full h-11 rounded-xl border border-stone-300 px-3 text-sm" />
+            <PasswordInput required minLength={8} autoComplete="new-password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Password (min 8 chars) *" />
             <button type="submit" className="w-full h-11 rounded-xl bg-sky-700 text-white font-semibold text-sm">Register Organisation</button>
           </form>
         )}

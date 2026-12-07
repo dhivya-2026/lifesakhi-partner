@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Building2, Users, FileText, PlusCircle, LogOut, Briefcase, ExternalLink, ShieldCheck } from "lucide-react";
+import { Building2, Users, FileText, PlusCircle, LogOut, Briefcase, ExternalLink, ShieldCheck, KeyRound } from "lucide-react";
 import { supabase, PARTNER_APP_CONFIG } from "../lib/supabase";
+import { ChangePasswordModal } from "../components/ChangePasswordModal";
 
 export function filterReferralsForOrganisation<T extends { organisation_id: string }>(
   referrals: T[],
@@ -20,6 +21,7 @@ export function PartnerDashboardPage() {
   const [tab, setTab] = useState<"referrals" | "bulk" | "documents">("referrals");
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
+  const [pwModalOpen, setPwModalOpen] = useState(false);
 
   const [refForm, setRefForm] = useState({ referral_type: "saha_candidate", candidate_name: "", candidate_phone: "", city: "Bengaluru", notes: "" });
   const [bulkForm, setBulkForm] = useState({ request_type: "hospital_staffing", service_category: "Hospital Bedside Assistance", city: "Bengaluru", headcount: 5, start_date: "", notes: "" });
@@ -143,12 +145,23 @@ export function PartnerDashboardPage() {
             <a href={PARTNER_APP_CONFIG.websiteUrl} className="hidden sm:inline-flex items-center gap-1 text-xs text-emerald-100 hover:text-white">
               Visit LifeSakhi <ExternalLink className="size-3.5" />
             </a>
+            <button
+              type="button"
+              onClick={() => setPwModalOpen(true)}
+              className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 px-3 py-2 rounded-full"
+              title="Change Password"
+            >
+              <KeyRound className="size-3.5" />
+              <span className="hidden sm:inline">Password</span>
+            </button>
             <button onClick={handleSignOut} className="inline-flex items-center gap-1.5 text-xs bg-white/10 hover:bg-white/20 px-3.5 py-2 rounded-full">
               <LogOut className="size-3.5" /> Sign Out
             </button>
           </div>
         </div>
       </header>
+
+      <ChangePasswordModal open={pwModalOpen} onClose={() => setPwModalOpen(false)} />
 
       <main className="max-w-6xl w-full mx-auto p-4 sm:p-8 space-y-6">
         {msg && <div className="rounded-xl bg-[#E8F1EE] border border-[#1F4E46]/20 px-4 py-3 text-xs font-medium text-[#1F4E46]">{msg}</div>}
