@@ -2,12 +2,15 @@
 
 :root {
   --ls-bg: #FAF7F2;
+  --ls-surface: #FFFFFF;
   --ls-ink: #1F2B28;
+  --ls-ink-muted: #5B6864;
   --ls-primary: #1F4E46;
   --ls-primary-soft: #E8F1EE;
   --ls-sand: #EDE0D4;
   --ls-terracotta: #C46A4E;
   --ls-plum: #5B3758;
+  --ls-gold: #D9A94D;
 }
 
 body {
@@ -21,8 +24,24 @@ body {
 }
 
 .card-soft {
-  background: #ffffff;
+  background: var(--ls-surface);
   border: 1px solid #E8E2D9;
   border-radius: 1.25rem;
   box-shadow: 0 2px 12px rgba(31, 43, 40, 0.04);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #1F4E46;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
